@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ChatGo - Fast Messaging</title>
+  
+  <!-- Theme + Mobile -->
+  <meta name="theme-color" content="#202c33">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ChatGo">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Your CSS -->
+  <style>* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Roboto', sans-serif;
+  background: #0b141a;
+  color: #e9edef;
+  overflow-x: hidden;
+}
+
+/* LOGIN SCREEN */
+.login-screen {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #202c33;
+}
+.login-box { text-align: center; }
+.login-box h1 { font-size: 48px; color: #25d366; margin-bottom: 8px; }
+.login-box p { color: #8696a0; margin-bottom: 32px; }
+#googleLoginBtn {
+  background: #25d366;
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* WHATSAPP HEADER */
+.wa-header {
+  background: #202c33;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.wa-title { font-size: 22px; font-weight: 600; color: #e9edef; }
+.wa-icons button {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #aebac1;
+  margin-left: 20px;
+  cursor: pointer;
+}
+
+/* SEARCH + FILTERS */
+.search-box { padding: 8px 12px; background: #202c33; }
+#searchInput {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #2a3942;
+  color: #e9edef;
+  font-size: 15px;
+  outline: none;
+}
+#searchInput::placeholder { color: #8696a0; }
+
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #202c33;
+  overflow-x: auto;
+}
+.filter {
+  background: #2a3942;
+  border: none;
+  color: #aebac1;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.filter.active { background: #005c4b; color: #fff; }
+
+/* CHAT LIST */
+.chats-list { padding-bottom: 70px; }
+.chat-row {
+  display: flex;
+  padding: 12px 16px;
+  gap: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #2a3942;
+}
+.chat-row:hover { background: #2a3942; }
+.chat-row img {
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.chat-info { flex: 1; overflow: hidden; }
+.chat-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.chat-name { font-weight: 500; color: #e9edef; }
+.chat-time { font-size: 12px; color: #8696a0; }
+.chat-last { font-size: 14px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* FAB */
+.fab-wa {
+  position: fixed;
+  bottom: 80px;
+  right: 16px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #25d366;
+  border: none;
+  font-size: 24px;
+  color: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  cursor: pointer;
+  z-index: 50;
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #202c33;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 0;
+  border-top: 1px solid #2a3942;
+}
+.nav-item {
+  background: none;
+  border: none;
+  color: #8696a0;
+  font-size: 20px;
+  cursor: pointer;
+  text-align: center;
+  flex: 1;
+}
+.nav-item.active { color: #25d366; }
+.nav-item span { display: block; font-size: 11px; margin-top: 2px; }
+
+/* SETTINGS MENU */
+.settings-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b141a;
+  z-index: 100;
+  overflow-y: auto;
+}
+.settings-header {
+  background: #202c33;
+  color: white;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.settings-header button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+.settings-body hr { border: none; border-top: 1px solid #2a3942; margin: 8px 0; }
+.settings-item {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+}
+.settings-item:hover { background: #2a3942; }
+.settings-item.danger { color: #f15c6c; }
+#settingsPhoto {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.settings-status { font-size: 13px; color: #8696a0; }
+
+/* TOGGLE SWITCH */
+.switch { position: relative; display: inline-block; width: 50px; height: 24px; margin-left: auto; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #2a3942; transition:.4s; border-radius: 24px;
+}
+.slider:before {
+  position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+  background-color: #8696a0; transition:.4s; border-radius: 50%;
+}
+input:checked +.slider { background-color: #005c4b; }
+input:checked +.slider:before { background: #25d366; transform: translateX(26px); }
+
+/* POPUP */
+.popup {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.popup-content {
+  background: #202c33;
+  padding: 24px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 350px;
+}
+.popup-content h3 { margin-bottom: 16px; color: #e9edef; }
+.photo-upload { text-align: center; margin: 20px 0; }
+#editPhotoPreview {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #25d366;
+  margin-bottom: 10px;
+}
+.photo-upload input[type=file] { display: none; }
+.photo-upload label {
+  background: #25d366;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+#editNameInput, #searchUserInput {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #2a3942;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 16px;
+  background: #2a3942;
+  color: #e9edef;
+  outline: none;
+}
+.popup-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.popup-btns button, #closeNewChatBtn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #2a3942;
+  color: #e9edef;
+}
+#saveProfileBtn { background: #25d366; color: white; }
+.user-results { max-height: 200px; overflow-y: auto; margin-bottom: 12px; }
+.user-result {
+  padding: 10px;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: 6px;
+}
+.user-result:hover { background: #2a3942; }
+.user-result img { width: 40px; height: 40px; border-radius: 50%; }
+/* CHAT SCREEN */
+.chat-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #0b141a;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+}
+.chat-header {
+  background: #202c33;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.chat-header button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+.chat-header img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.chat-header-info {
+  flex: 1;
+}
+.chat-header-name {
+  font-weight: 500;
+  color: #e9edef;
+}
+.chat-header-status {
+  font-size: 12px;
+  color: #8696a0;
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: #0b141a;
+}
+.msg-bubble {
+  max-width: 65%;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+.msg-me {
+  background: #005c4b;
+  margin-left: auto;
+  border-bottom-right-radius: 2px;
+}
+.msg-them {
+  background: #202c33;
+  margin-right: auto;
+  border-bottom-left-radius: 2px;
+}
+.msg-time {
+  font-size: 11px;
+  color: #8696a0;
+  margin-top: 4px;
+  text-align: right;
+}
+.chat-input-area {
+  background: #202c33;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#messageInput {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: none;
+  background: #2a3942;
+  color: #e9edef;
+  font-size: 15px;
+  outline: none;
+}
+#sendBtn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #25d366;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+</style>
+  <!-- Firebase SDKs - v8 for Realtime DB -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <h1>ChatGo</h1>
+      <p>Fast. Simple. Secure.</p>
+      <button id="googleLoginBtn">Continue with Google</button>
+    </div>
+  </div>
+
+  <!-- APP SCREEN -->
+  <div id="appScreen" style="display:none">
+    <div class="wa-header">
+  <div style="display:flex; align-items:center; gap:12px">
+    <img id="myPhoto" src="https://i.imgur.com/8Km9tLL.png" style="width:40px; height:40px; border-radius:50%; object-fit:cover">
+    <span id="myName" class="wa-title">ChatGo</span>
+  </div>
+  <div class="wa-icons">
+    <button id="cameraBtn">📷</button>
+    <button id="settingsBtn">⋮</button>
+  </div>
+</div>
+
+    <!-- SEARCH BAR -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Ask Meta AI or Search">
+    </div>
+
+    <!-- FILTER TABS -->
+    <div class="filter-tabs">
+      <button class="filter active">All</button>
+      <button class="filter">Unread</button>
+      <button class="filter">Favorites</button>
+      <button class="filter">Groups</button>
+      <button class="filter">+</button>
+    </div>
+
+    <!-- CHAT LIST -->
+    <div class="chats-list" id="chatsList">
+      <!-- Chat rows will be injected by JS -->
+    </div>
+
+    <!-- FAB BUTTON -->
+    <button class="fab-wa" id="newChatBtn">💬+</button>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-item active" data-page="chats">💬<br><span>Chats</span></button>
+      <button class="nav-item" data-page="updates">🔄<br><span>Updates</span></button>
+      <button class="nav-item" data-page="communities">👥<br><span>Communities</span></button>
+      <button class="nav-item" data-page="calls">📞<br><span>Calls</span></button>
+    </div>
+  </div>
+
+  <!-- SETTINGS MENU - Hidden by default -->
+  <div id="settingsMenu" class="settings-menu" style="display:none">
+    <div class="settings-header">
+      <button id="backBtn">←</button>
+      <h3>Settings</h3>
+    </div>
+    
+    <div class="settings-body">
+      <!-- Profile row -->
+      <div class="settings-item" id="editProfileBtn">
+        <img id="settingsPhoto" src="https://i.imgur.com/8Km9tLL.png">
+        <div>
+          <div id="settingsName">Your Name</div>
+          <div class="settings-status">Tap to edit profile</div>
+        </div>
+      </div>
+      
+      <hr>
+      
+      <!-- Dark mode toggle -->
+      <div class="settings-item">
+        <span>🌙 Dark Mode</span>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <!-- Logout -->
+      <div class="settings-item danger" id="logoutBtn">
+        <span>🚪 Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE POPUP -->
+  <div id="editProfilePopup" class="popup" style="display:none">
+    <div class="popup-content">
+      <h3>Edit Profile</h3>
+
+      <div class="photo-upload">
+        <img id="editPhotoPreview" src="https://i.imgur.com/8Km9tLL.png">
+        <input type="file" id="photoInput" accept="image/*">
+        <label for="photoInput">Change Photo</label>
+      </div>
+
+      <input type="text" id="editNameInput" placeholder="Your name" maxlength="25">
+
+      <div class="popup-btns">
+        <button id="cancelEditBtn">Cancel</button>
+        <button id="saveProfileBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW CHAT POPUP -->
+  <div id="newChatPopup" class="popup" style="display:none">
+    <div class="popup-content">
+      <h3>New Chat</h3>
+      <input type="text" id="searchUserInput" placeholder="Search by email or name">
+      <div id="userSearchResults" class="user-results"></div>
+      <button id="closeNewChatBtn">Close</button>
+    </div>
+  </div>
+  <!-- CHAT SCREEN -->
+<div id="chatScreen" class="chat-screen" style="display:none">
+  <div class="chat-header">
+    <button id="chatBackBtn">←</button>
+    <img id="chatPhoto" src="">
+    <div class="chat-header-info">
+      <div id="chatName" class="chat-header-name"></div>
+      <div id="chatStatus" class="chat-header-status">online</div>
+    </div>
+  </div>
+  
+  <div id="chatMessages" class="chat-messages"></div>
+  
+  <div class="chat-input-area">
+    <input type="text" id="messageInput" placeholder="Type a message">
+    <button id="sendBtn">➤</button>
+  </div>
+</div>
+<script>
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyBdxxoXlp4skQdRxemXaxS305m335hK970",
+  authDomain: "chatgo-95589.firebaseapp.com",
+  projectId: "chatgo-95589",
+  storageBucket: "chatgo-95589.firebasestorage.app",
+  messagingSenderId: "793934281334",
+  appId: "1:793934281334:web:f0254c5123893d1a4afd57",
+  measurementId: "G-44L6G2N875"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+let currentUser = null;
+let currentChatId = null;
+let currentOtherUid = null;
+
+// Elements
+const loginScreen = document.getElementById('loginScreen');
+const appScreen = document.getElementById('appScreen');
+const googleLoginBtn = document.getElementById('googleLoginBtn');
+const chatsList = document.getElementById('chatsList');
+
+// Auth state
+auth.onAuthStateChanged(user => {
+  if(user) {
+    currentUser = user;
+    loginScreen.style.display = 'none';
+    appScreen.style.display = 'block';
+    saveUserProfile(user);
+    loadUserProfile(user.uid);
+    loadChats();
+    setupSettings();
+  } else {
+    currentUser = null;
+    loginScreen.style.display = 'flex';
+    appScreen.style.display = 'none';
+  }
+});
+
+// Google Login
+googleLoginBtn.onclick = () => {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(err => alert(err.message));
+};
+
+// Save user to DB
+function saveUserProfile(user) {
+  db.ref('users/' + user.uid).update({
+    name: user.displayName,
+    email: user.email,
+    photo: user.photoURL,
+    online: true,
+    lastSeen: firebase.database.ServerValue.TIMESTAMP
+  });
+}
+
+// Load profile pic + name
+function loadUserProfile(uid) {
+  db.ref('users/' + uid).once('value').then(snap => {
+    const data = snap.val();
+    if(data) {
+      document.getElementById('myPhoto').src = data.photo;
+      document.getElementById('myName').textContent = data.name;
+      document.getElementById('settingsPhoto').src = data.photo;
+      document.getElementById('settingsName').textContent = data.name;
+    }
+  });
+}
+
+// Load chats
+function loadChats() {
+  db.ref('users/' + currentUser.uid + '/chats').on('value', snap => {
+    chatsList.innerHTML = '';
+    snap.forEach(child => {
+      const chatId = child.key;
+      const chatData = child.val();
+      const otherUid = chatData.participants.find(id => id!== currentUser.uid);
+
+      db.ref('users/' + otherUid).once('value').then(userSnap => {
+        const otherUser = userSnap.val();
+        if(!otherUser) return;
+
+        const lastMsg = chatData.lastMsg || 'No messages yet';
+        const time = chatData.time? new Date(chatData.time).toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'}) : '';
+
+        const div = document.createElement('div');
+        div.className = 'chat-row';
+        div.innerHTML = `
+          <img src="${otherUser.photo}">
+          <div class="chat-info">
+            <div class="chat-top">
+              <div class="chat-name">${otherUser.name}</div>
+              <div class="chat-time">${time}</div>
+            </div>
+            <div class="chat-last">${lastMsg}</div>
+          </div>
+        `;
+        div.onclick = () => openChat(chatId, otherUid);
+        chatsList.appendChild(div);
+      });
+    });
+  });
+}
+
+// Settings + Profile Edit
+function setupSettings() {
+  document.getElementById('settingsBtn').onclick = () => {
+    document.getElementById('settingsMenu').style.display = 'block';
+  };
+
+  document.getElementById('backBtn').onclick = () => {
+    document.getElementById('settingsMenu').style.display = 'none';
+  };
+
+  document.getElementById('logoutBtn').onclick = () => {
+    if(confirm('Logout?')) {
+      db.ref('users/' + currentUser.uid + '/online').set(false);
+      auth.signOut();
+    }
+  };
+
+  const darkToggle = document.getElementById('darkModeToggle');
+  darkToggle.checked = localStorage.getItem('dark') === 'true';
+  if(darkToggle.checked) document.body.classList.add('dark');
+  darkToggle.onchange = e => {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('dark', e.target.checked);
+  };
+
+  const editProfileBtn = document.getElementById('editProfileBtn');
+  const editProfilePopup = document.getElementById('editProfilePopup');
+  const editPhotoPreview = document.getElementById('editPhotoPreview');
+  const photoInput = document.getElementById('photoInput');
+  const editNameInput = document.getElementById('editNameInput');
+
+  editProfileBtn.onclick = () => {
+    editProfilePopup.style.display = 'flex';
+    editPhotoPreview.src = document.getElementById('myPhoto').src;
+    editNameInput.value = document.getElementById('myName').textContent;
+  };
+
+  document.getElementById('cancelEditBtn').onclick = () => {
+    editProfilePopup.style.display = 'none';
+  };
+
+  photoInput.onchange = e => {
+    const file = e.target.files[0];
+    if(file) editPhotoPreview.src = URL.createObjectURL(file);
+  };
+
+  document.getElementById('saveProfileBtn').onclick = async () => {
+    const newName = editNameInput.value.trim();
+    if(!newName) return alert('Name cannot be empty');
+
+    let photoURL = document.getElementById('myPhoto').src;
+    const file = photoInput.files[0];
+
+    if(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', 'chatgo_unsigned');
+      formData.append('public_id', 'profile_' + currentUser.uid);
+
+      const res = await fetch('https://api.cloudinary.com/v1_1/dzqtcrsjr/image/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      if(!res.ok) return alert('Upload failed. Check preset name.');
+
+      const data = await res.json();
+      photoURL = data.secure_url;
+    }
+
+    db.ref('users/' + currentUser.uid).update({
+      name: newName,
+      photo: photoURL
+    });
+
+    document.getElementById('myPhoto').src = photoURL;
+    document.getElementById('myName').textContent = newName;
+    document.getElementById('settingsPhoto').src = photoURL;
+    document.getElementById('settingsName').textContent = newName;
+
+    editProfilePopup.style.display = 'none';
+    alert('Profile updated!');
+  };
+
+  document.getElementById('newChatBtn').onclick = () => {
+    document.getElementById('newChatPopup').style.display = 'flex';
+  };
+  document.getElementById('closeNewChatBtn').onclick = () => {
+    document.getElementById('newChatPopup').style.display = 'none';
+  };
+
+  document.getElementById('searchUserInput').oninput = e => {
+    const query = e.target.value.toLowerCase();
+    const resultsDiv = document.getElementById('userSearchResults');
+    resultsDiv.innerHTML = '';
+    if(query.length < 2) return;
+
+    db.ref('users').orderByChild('name').startAt(query).endAt(query + '\uf8ff').once('value', snap => {
+      snap.forEach(child => {
+        if(child.key!== currentUser.uid) {
+          const user = child.val();
+          const div = document.createElement('div');
+          div.className = 'user-result';
+          div.innerHTML = `<img src="${user.photo}"><div>${user.name}<br><small>${user.email}</small></div>`;
+          div.onclick = () => createChat(child.key);
+          resultsDiv.appendChild(div);
+        }
+      });
+    });
+  };
+
+  document.querySelectorAll('.filter').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+  });
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if(btn.dataset.page!== 'chats') alert(btn.dataset.page + ' coming soon');
+    };
+  });
+}
+
+// Create new chat
+function createChat(otherUid) {
+  const chatId = [currentUser.uid, otherUid].sort().join('_');
+  db.ref('chats/' + chatId).once('value').then(snap => {
+    if(!snap.exists()) {
+      db.ref('chats/' + chatId).set({
+        participants: [currentUser.uid, otherUid],
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      db.ref('users/' + currentUser.uid + '/chats/' + chatId).set({participants: [currentUser.uid, otherUid]});
+      db.ref('users/' + otherUid + '/chats/' + chatId).set({participants: [currentUser.uid, otherUid]});
+    }
+  });
+  document.getElementById('newChatPopup').style.display = 'none';
+}
+
+// OPEN CHAT SCREEN
+function openChat(chatId, otherUid) {
+  currentChatId = chatId;
+  currentOtherUid = otherUid;
+
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('chatScreen').style.display = 'flex';
+
+  db.ref('users/' + otherUid).once('value').then(snap => {
+    const user = snap.val();
+    document.getElementById('chatPhoto').src = user.photo;
+    document.getElementById('chatName').textContent = user.name;
+  });
+
+  loadMessages(chatId);
+}
+
+// BACK BUTTON
+document.getElementById('chatBackBtn').onclick = () => {
+  document.getElementById('chatScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  db.ref('chats/' + currentChatId + '/messages').off();
+  currentChatId = null;
+};
+
+// LOAD MESSAGES
+function loadMessages(chatId) {
+  const messagesDiv = document.getElementById('chatMessages');
+  messagesDiv.innerHTML = '';
+
+  db.ref('chats/' + chatId + '/messages').on('child_added', snap => {
+    const msg = snap.val();
+    const isMe = msg.sender === currentUser.uid;
+
+    const div = document.createElement('div');
+    div.className = 'msg-bubble ' + (isMe? 'msg-me' : 'msg-them');
+
+    const time = new Date(msg.time).toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'});
+    div.innerHTML = `${msg.text}<span class="msg-time">${time}</span>`;
+
+    messagesDiv.appendChild(div);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  });
+}
+
+// SEND MESSAGE
+async function sendMessage() {
+  const input = document.getElementById('messageInput');
+  const text = input.value.trim();
+  if(!text ||!currentChatId) return;
+
+  const msgData = {
+    sender: currentUser.uid,
+    text: text,
+    time: firebase.database.ServerValue.TIMESTAMP
+  };
+
+  await db.ref('chats/' + currentChatId + '/messages').push(msgData);
+
+  const updates = {};
+  updates['users/' + currentUser.uid + '/chats/' + currentChatId + '/lastMsg'] = text;
+  updates['users/' + currentOtherUid + '/chats/' + currentChatId + '/lastMsg'] = text;
+  updates['users/' + currentUser.uid + '/chats/' + currentChatId + '/time'] = firebase.database.ServerValue.TIMESTAMP;
+  updates['users/' + currentOtherUid + '/chats/' + currentChatId + '/time'] = firebase.database.ServerValue.TIMESTAMP;
+
+  db.ref().update(updates);
+  input.value = '';
+}
+
+document.getElementById('sendBtn').onclick = sendMessage;
+document.getElementById('messageInput').onkeypress = e => {
+  if(e.key === 'Enter') sendMessage();
+};
+
+// Set offline on close
+window.onbeforeunload = () => {
+  if(currentUser) db.ref('users/' + currentUser.uid + '/online').set(false);
+};
+</script>
+</body>
+</html>
